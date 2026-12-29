@@ -736,13 +736,24 @@ fun ZalithLauncherTheme(
         style = if (colorTheme == ColorThemeType.CUSTOM) customPaletteStyle else PaletteStyle.Vibrant,
     )
 
+    // Keep the animated background visible through cards and other Material surfaces.
+    val glassScheme = animatedScheme.copy(
+        surface = animatedScheme.surface.copy(alpha = if (currentDarkTheme) 0.74f else 0.90f),
+        surfaceVariant = animatedScheme.surfaceVariant.copy(alpha = if (currentDarkTheme) 0.72f else 0.89f),
+        surfaceContainerLowest = animatedScheme.surfaceContainerLowest.copy(alpha = if (currentDarkTheme) 0.40f else 0.76f),
+        surfaceContainerLow = animatedScheme.surfaceContainerLow.copy(alpha = if (currentDarkTheme) 0.54f else 0.82f),
+        surfaceContainer = animatedScheme.surfaceContainer.copy(alpha = if (currentDarkTheme) 0.63f else 0.87f),
+        surfaceContainerHigh = animatedScheme.surfaceContainerHigh.copy(alpha = if (currentDarkTheme) 0.71f else 0.91f),
+        surfaceContainerHighest = animatedScheme.surfaceContainerHighest.copy(alpha = if (currentDarkTheme) 0.79f else 0.95f),
+    )
+
     CompositionLocalProvider(
         LocalBackgroundViewModel provides backgroundViewModel,
         LocalFestivals provides festivals,
         LocalOverscrollFactory provides MiuixOverscrollFactory,
     ) {
         MaterialExpressiveTheme(
-            colorScheme = animatedScheme,
+            colorScheme = glassScheme,
             motionScheme = MotionScheme.expressive(),
             typography = AppTypography,
             content = content

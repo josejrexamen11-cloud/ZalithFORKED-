@@ -1700,4 +1700,5 @@
     <string name="note_weaver_wet">湿度</string>
     <string name="note_weaver_room_size">房间大小</string>
     <string name="note_weaver_damping">阻尼</string>
+    <string name="unofficial_modified_version">非官方修改版</string>
 </resources>

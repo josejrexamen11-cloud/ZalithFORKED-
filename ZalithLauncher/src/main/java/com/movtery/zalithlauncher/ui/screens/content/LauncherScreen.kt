@@ -18,25 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
-import android.app.Activity
-import android.content.Context
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.ui.platform.LocalContext
-import com.movtery.zalithlauncher.coroutine.Task
-import com.movtery.zalithlauncher.coroutine.TaskSystem
-import com.movtery.zalithlauncher.game.launch.executeJarWithUri
-import com.movtery.zalithlauncher.game.multirt.RuntimesManager
-import com.movtery.zalithlauncher.path.PathManager
-import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.screens.content.home.HomeRail
 import com.movtery.zalithlauncher.ui.screens.content.home.HomeRailEntry
-import com.movtery.zalithlauncher.ui.screens.navigateOnce
-import com.movtery.zalithlauncher.utils.file.shareFile
-import com.movtery.zalithlauncher.utils.file.zipDirectory
-import java.io.File
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -109,8 +93,6 @@ import com.movtery.zalithlauncher.ui.screens.content.home.version.LocalHomeCardL
 import com.movtery.zalithlauncher.ui.screens.content.home.version.LocalHomeCardVersionSettings
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 private const val TAG = "LauncherScreen"
 private val ScreenPadding = 8.dp
@@ -124,9 +106,8 @@ fun LauncherScreen(
     onQuickPlayServer: (Version?, String) -> Unit,
     onOpenLink: (String) -> Unit,
     startGuideOnce: (GuideKeys.Keys) -> Unit,
-    onOpenFolder: () -> Unit,
-    onOpenMultiplayer: () -> Unit,
-    onOpenControls: () -> Unit,
+    onOpenDownload: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     LaunchedEffect(Unit) {
         //发起新手引导
@@ -137,13 +118,6 @@ fun LauncherScreen(
         screenKey = NormalNavKey.LauncherMain,
         currentKey = backStackViewModel.mainScreen.currentKey
     ) { isVisible ->
-        val context = LocalContext.current
-        val jarPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            if (uri != null) {
-                (context as? Activity)?.let { executeJarWithUri(it, uri) }
-            }
-        }
-
         val toAccountManageScreen: () -> Unit = {
             backStackViewModel.mainScreen.navigateTo(
                 screenKey = NestedNavKey.AccountManager(FirstLoginMenu.NONE),
@@ -161,24 +135,17 @@ fun LauncherScreen(
                 navigateToVersions(version)
             }
         }
-        val toModsScreen: () -> Unit = {
-            val version = VersionsManager.currentVersion.value
-            if (version == null) {
-                toVersionManageScreen()
+        val toSkinScreen: () -> Unit = {
+            val account = AccountsManager.currentAccountFlow.value
+            if (account == null) {
+                toAccountManageScreen()
             } else {
-                val screen = NestedNavKey.VersionSettings(version)
-                screen.backStack.navigateOnce(NormalNavKey.Versions.ModsManager)
+                val screen = NestedNavKey.AccountManager(FirstLoginMenu.NONE)
+                screen.backStack.add(NormalNavKey.AccountManager.Wardrobe(account.uniqueUUID))
                 backStackViewModel.mainScreen.navigateTo(
                     screenKey = screen,
                     useClassEquality = true
                 )
-            }
-        }
-        val runJar: () -> Unit = {
-            if (RuntimesManager.getExactJreName(8) == null) {
-                Toast.makeText(context, R.string.multirt_no_java_8, Toast.LENGTH_LONG).show()
-            } else {
-                jarPicker.launch(arrayOf("*/*"))
             }
         }
 
@@ -192,13 +159,10 @@ fun LauncherScreen(
                 modifier = Modifier.fillMaxHeight(),
                 entries = listOf(
                     HomeRailEntry(R.drawable.ic_home_filled, R.string.rail_home, selected = true) {},
-                    HomeRailEntry(R.drawable.ic_box, R.string.rail_versions, onClick = toVersionManageScreen),
-                    HomeRailEntry(R.drawable.ic_extension_outlined, R.string.rail_mods, onClick = toModsScreen),
-                    HomeRailEntry(R.drawable.ic_videogame_asset_outlined, R.string.rail_controls, onClick = onOpenControls),
-                    HomeRailEntry(R.drawable.ic_folder_outlined, R.string.rail_folder, onClick = onOpenFolder),
-                    HomeRailEntry(R.drawable.ic_coffee_filled, R.string.rail_run_jar, onClick = runJar),
-                    HomeRailEntry(R.drawable.ic_share_filled, R.string.rail_logs) { shareLauncherLogs(context) },
-                    HomeRailEntry(R.drawable.ic_group_filled, R.string.rail_online, onClick = onOpenMultiplayer),
+                    HomeRailEntry(R.drawable.ic_box, R.string.rail_version, onClick = toVersionManageScreen),
+                    HomeRailEntry(R.drawable.ic_download_2_filled, R.string.rail_download, onClick = onOpenDownload),
+                    HomeRailEntry(R.drawable.ic_checkroom, R.string.rail_skin, onClick = toSkinScreen),
+                    HomeRailEntry(R.drawable.ic_settings_filled, R.string.rail_settings, onClick = onOpenSettings),
                 )
             )
 
@@ -237,31 +201,6 @@ fun LauncherScreen(
             )
         }
     }
-}
-
-private fun shareLauncherLogs(context: Context) {
-    TaskSystem.submitTask(
-        Task.runTask(
-            id = "ZIP_LOGS",
-            task = { task ->
-                task.updateProgress(-1f)
-                task.updateMessage(androidText(R.string.settings_launcher_log_share_packing))
-                val logsFile = File(PathManager.DIR_CACHE, "logs.zip")
-                withContext(Dispatchers.IO) {
-                    zipDirectory(
-                        sourceDir = PathManager.getLauncherLogsDir(context),
-                        outputZipFile = logsFile,
-                    )
-                }
-                task.updateProgress(1f)
-                task.updateMessage(null)
-                shareFile(context = context, file = logsFile)
-            },
-            onError = { e ->
-                Logger.error(TAG, "Failed to package log files.", e)
-            }
-        )
-    )
 }
 
 @Composable

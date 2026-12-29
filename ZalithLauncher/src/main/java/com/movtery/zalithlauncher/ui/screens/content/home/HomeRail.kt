@@ -67,12 +67,12 @@ fun HomeRail(
             .verticalScroll(rememberScrollState())
             .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         entries.forEach { entry ->
             Column(
                 modifier = Modifier
-                    .size(64.dp)
+                    .size(54.dp)
                     .clip(CircleShape)
                     .then(
                         if (entry.selected) {
@@ -84,7 +84,7 @@ fun HomeRail(
                 verticalArrangement = Arrangement.Center
             ) {
                 Icon(
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(22.dp),
                     painter = painterResource(entry.iconRes),
                     contentDescription = null
                 )

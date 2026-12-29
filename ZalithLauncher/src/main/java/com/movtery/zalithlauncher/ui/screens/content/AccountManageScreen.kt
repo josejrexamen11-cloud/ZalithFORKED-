@@ -840,6 +840,8 @@ private fun AccountNavigation(
     }
     LaunchedEffect(stackTopKey, profileUiState.accounts) {
         val wardrobe = stackTopKey as? NormalNavKey.AccountManager.Wardrobe ?: return@LaunchedEffect
+        //账号列表尚未加载时不做处理，避免直接打开衣柜时被弹出
+        if (profileUiState.accounts.isEmpty()) return@LaunchedEffect
         val target = profileUiState.accounts.firstOrNull { it.uniqueUUID == wardrobe.accountId }
         if (target == null) {
             backStack.removeLastOrNull()

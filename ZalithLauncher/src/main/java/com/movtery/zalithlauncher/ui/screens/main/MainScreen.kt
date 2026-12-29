@@ -203,6 +203,19 @@ fun MainScreen(
                 toDownloadScreen = {
                     screenBackStackModel.navigateToDownload()
                 },
+                openFileManager = {
+                    eventViewModel.sendEvent(
+                        EventViewModel.Event.OpenFileManager(
+                            rootPath = PathManager.DIR_FILES_EXTERNAL.absolutePath
+                        )
+                    )
+                },
+                toMultiplayerScreen = {
+                    screenBackStackModel.mainScreen.removeAndNavigateTo(
+                        removes = screenBackStackModel.clearBeforeNavKeys,
+                        screenKey = NormalNavKey.Multiplayer
+                    )
+                },
                 toThemeSettings = {
                     screenBackStackModel.settingsScreen.backStack.navigateOnce(NormalNavKey.Settings.Launcher)
                     screenBackStackModel.mainScreen.removeAndNavigateTo(
@@ -260,6 +273,8 @@ private fun <E: TitledNavKey> TopBar(
     toSettingsScreen: () -> Unit,
     toDownloadScreen: () -> Unit,
     toThemeSettings: () -> Unit,
+    openFileManager: () -> Unit,
+    toMultiplayerScreen: () -> Unit,
     changeExpandedState: () -> Unit,
 ) {
     val festivals = LocalFestivals.current
@@ -400,6 +415,26 @@ private fun <E: TitledNavKey> TopBar(
                             contentDescription = stringResource(R.string.main_task_menu)
                         )
                     }
+                }
+
+                IconButton(
+                    onClick = openFileManager
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_folder_filled),
+                        contentDescription = stringResource(R.string.rail_folder)
+                    )
+                }
+
+                IconButton(
+                    onClick = {
+                        if (mainScreenKey !is NormalNavKey.Multiplayer) toMultiplayerScreen()
+                    }
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_group_filled),
+                        contentDescription = stringResource(R.string.terracotta)
+                    )
                 }
 
                 IconButton(
@@ -548,21 +583,10 @@ private fun NavigationUI(
                         startGuideOnce = { keys ->
                             eventViewModel.sendStartGuideOnce(keys)
                         },
-                        onOpenFolder = {
-                            eventViewModel.sendEvent(
-                                EventViewModel.Event.OpenFileManager(
-                                    rootPath = PathManager.DIR_FILES_EXTERNAL.absolutePath
-                                )
-                            )
+                        onOpenDownload = {
+                            screenBackStackModel.navigateToDownload()
                         },
-                        onOpenMultiplayer = {
-                            screenBackStackModel.mainScreen.removeAndNavigateTo(
-                                removes = screenBackStackModel.clearBeforeNavKeys,
-                                screenKey = NormalNavKey.Multiplayer
-                            )
-                        },
-                        onOpenControls = {
-                            screenBackStackModel.settingsScreen.backStack.navigateOnce(NormalNavKey.Settings.ControlManager)
+                        onOpenSettings = {
                             screenBackStackModel.mainScreen.removeAndNavigateTo(
                                 removes = screenBackStackModel.clearBeforeNavKeys,
                                 screenKey = screenBackStackModel.settingsScreen

@@ -18,7 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.main
 
-import com.movtery.zalithlauncher.ui.theme.animatedThemeGlow
+import com.movtery.zalithlauncher.ui.theme.animatedThemeBackdrop
 import com.movtery.zalithlauncher.ui.screens.navigateOnce
 import androidx.constraintlayout.compose.Dimension
 import androidx.compose.foundation.shape.CircleShape
@@ -182,7 +182,7 @@ fun MainScreen(
             modifier = Modifier
                 .fillMaxSize()
                 //自定义背景图存在时不叠加光晕
-                .then(if (isBackgroundValid) Modifier else Modifier.animatedThemeGlow())
+                .then(if (isBackgroundValid) Modifier else Modifier.animatedThemeBackdrop())
         ) {
             TopBar(
                 modifier = Modifier

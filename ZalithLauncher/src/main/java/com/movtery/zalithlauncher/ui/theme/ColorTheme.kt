@@ -39,5 +39,9 @@ enum class ColorThemeType {
     VERDANTFIELD,
     URBAN_ASH,
     VERDANT_DAWN,
+    AURORA,
+    MIDNIGHT,
+    CRIMSON,
+    AMETHYST,
     CUSTOM
 }

@@ -18,6 +18,13 @@
 
 package com.movtery.zalithlauncher.ui.theme
 
+import kotlin.math.sin
+import kotlin.math.PI
+import kotlinx.coroutines.delay
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.compose.runtime.mutableIntStateOf
 import android.os.Build
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.material3.ColorScheme
@@ -601,6 +608,52 @@ private fun customDark(
     )
 }
 
+private const val AnimationFrames = 24
+private const val AnimationFrameMillis = 250L
+private const val AnimationHueSwing = 25f
+
+/**
+ * 动态主题：在种子色附近来回偏移色相。非动态主题返回 null
+ */
+@Composable
+private fun rememberAnimatedScheme(theme: ColorThemeType, darkTheme: Boolean): ColorScheme? {
+    val frames = remember(theme, darkTheme) {
+        val seed = when (theme) {
+            ColorThemeType.AURORA -> if (darkTheme) 0xFF35C98E else 0xFF006C49
+            ColorThemeType.MIDNIGHT -> if (darkTheme) 0xFF9DB2FF else 0xFF243B8F
+            ColorThemeType.CRIMSON -> if (darkTheme) 0xFFFF6B6B else 0xFFA8001F
+            ColorThemeType.AMETHYST -> if (darkTheme) 0xFFC9A7FF else 0xFF5B2EA6
+            else -> null
+        }
+        seed?.let { argb ->
+            val hsv = FloatArray(3)
+            android.graphics.Color.colorToHSV(argb.toInt(), hsv)
+            List(AnimationFrames) { index ->
+                val swing = AnimationHueSwing * sin(2.0 * PI * index / AnimationFrames).toFloat()
+                val shifted = floatArrayOf((hsv[0] + swing + 360f) % 360f, hsv[1], hsv[2])
+                val color = Color(android.graphics.Color.HSVToColor(shifted))
+                if (darkTheme) customDark(color, PaletteStyle.TonalSpot)
+                else customLight(color, PaletteStyle.TonalSpot)
+            }
+        }
+    }
+
+    var frame by remember { mutableIntStateOf(0) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+
+    LaunchedEffect(frames, lifecycle) {
+        if (frames == null) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                delay(AnimationFrameMillis)
+                frame = (frame + 1) % AnimationFrames
+            }
+        }
+    }
+
+    return frames?.get(frame)
+}
+
 @Composable
 fun ZalithLauncherTheme(
     darkTheme: Boolean = isLauncherInDarkTheme(),
@@ -675,13 +728,15 @@ fun ZalithLauncherTheme(
         }
     }
 
+    val animatedScheme = rememberAnimatedScheme(colorTheme, currentDarkTheme)
+
     CompositionLocalProvider(
         LocalBackgroundViewModel provides backgroundViewModel,
         LocalFestivals provides festivals,
         LocalOverscrollFactory provides MiuixOverscrollFactory,
     ) {
         MaterialExpressiveTheme(
-            colorScheme = currentDisplayScheme,
+            colorScheme = animatedScheme ?: currentDisplayScheme,
             motionScheme = MotionScheme.expressive(),
             typography = AppTypography,
             content = content

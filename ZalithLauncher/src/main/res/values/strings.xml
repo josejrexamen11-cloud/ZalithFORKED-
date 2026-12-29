@@ -3315,4 +3315,8 @@
     <string name="rail_run_jar">Run .jar</string>
     <string name="rail_logs">Logs</string>
     <string name="rail_online">Online</string>
+    <string name="theme_color_aurora">Aurora</string>
+    <string name="theme_color_midnight">Midnight</string>
+    <string name="theme_color_crimson">Crimson</string>
+    <string name="theme_color_amethyst">Amethyst</string>
 </resources>

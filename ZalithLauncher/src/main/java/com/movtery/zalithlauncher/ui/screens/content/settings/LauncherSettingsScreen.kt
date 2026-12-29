@@ -191,7 +191,7 @@ fun LauncherSettingsScreen(
                                 ColorThemeType.CUSTOM -> stringResource(R.string.generic_custom)
                             }
                         },
-                        maxItemsInEachRow = 5,
+                        maxItemsInEachRow = 1,
                         onRadioClick = { enum ->
                             if (enum == ColorThemeType.CUSTOM) customColorOperation = CustomColorOperation.Dialog
                         }

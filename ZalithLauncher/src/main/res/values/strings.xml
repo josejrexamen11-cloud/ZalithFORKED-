@@ -3307,4 +3307,12 @@
     <!-- Parameter slider in the NoteWeaver reverb effect -->
     <string name="note_weaver_damping">Damping</string>
     <string name="unofficial_modified_version">Unofficial modified version</string>
+    <string name="rail_home">Home</string>
+    <string name="rail_versions">Versions</string>
+    <string name="rail_mods">Mods</string>
+    <string name="rail_controls">Controls</string>
+    <string name="rail_folder">Folder</string>
+    <string name="rail_run_jar">Run .jar</string>
+    <string name="rail_logs">Logs</string>
+    <string name="rail_online">Online</string>
 </resources>

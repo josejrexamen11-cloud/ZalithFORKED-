@@ -1701,4 +1701,12 @@
     <string name="note_weaver_room_size">房间大小</string>
     <string name="note_weaver_damping">阻尼</string>
     <string name="unofficial_modified_version">非官方修改版</string>
+    <string name="rail_home">主页</string>
+    <string name="rail_versions">版本</string>
+    <string name="rail_mods">模组</string>
+    <string name="rail_controls">控制</string>
+    <string name="rail_folder">文件夹</string>
+    <string name="rail_run_jar">运行 .jar</string>
+    <string name="rail_logs">日志</string>
+    <string name="rail_online">联机</string>
 </resources>

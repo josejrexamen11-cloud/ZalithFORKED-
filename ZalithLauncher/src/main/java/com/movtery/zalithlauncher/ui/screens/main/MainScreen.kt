@@ -18,6 +18,10 @@
 
 package com.movtery.zalithlauncher.ui.screens.main
 
+import com.movtery.zalithlauncher.ui.screens.navigateOnce
+import androidx.constraintlayout.compose.Dimension
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -67,7 +71,6 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
@@ -181,7 +184,7 @@ fun MainScreen(
             TopBar(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(40.dp),
+                    .height(52.dp),
                 mainScreenKey = mainScreenKey,
                 inLauncherScreen = inLauncherScreen,
                 taskRunning = taskRunning,
@@ -200,17 +203,11 @@ fun MainScreen(
                 toDownloadScreen = {
                     screenBackStackModel.navigateToDownload()
                 },
-                toMultiplayerScreen = {
+                toThemeSettings = {
+                    screenBackStackModel.settingsScreen.backStack.navigateOnce(NormalNavKey.Settings.Launcher)
                     screenBackStackModel.mainScreen.removeAndNavigateTo(
                         removes = screenBackStackModel.clearBeforeNavKeys,
-                        screenKey = NormalNavKey.Multiplayer
-                    )
-                },
-                openFileManager = {
-                    eventViewModel.sendEvent(
-                        EventViewModel.Event.OpenFileManager(
-                            rootPath = PathManager.DIR_FILES_EXTERNAL.absolutePath
-                        )
+                        screenKey = screenBackStackModel.settingsScreen
                     )
                 },
                 changeExpandedState = {
@@ -262,13 +259,11 @@ private fun <E: TitledNavKey> TopBar(
     toMainScreen: () -> Unit,
     toSettingsScreen: () -> Unit,
     toDownloadScreen: () -> Unit,
-    toMultiplayerScreen: () -> Unit,
-    openFileManager: () -> Unit,
+    toThemeSettings: () -> Unit,
     changeExpandedState: () -> Unit,
 ) {
     val festivals = LocalFestivals.current
 
-    val inMultiplayerScreen = mainScreenKey is NormalNavKey.Multiplayer
     val inDownloadScreen = mainScreenKey is NestedNavKey.Download
     val inSettingsScreen = mainScreenKey is NestedNavKey.Settings
 
@@ -276,7 +271,7 @@ private fun <E: TitledNavKey> TopBar(
         LocalContentColor provides contentColor
     ) {
         ConstraintLayout(modifier = modifier) {
-            val (backCenter, title, endButtons) = createRefs()
+            val (backCenter, title, navPill, endButtons) = createRefs()
 
             val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
 
@@ -312,21 +307,6 @@ private fun <E: TitledNavKey> TopBar(
                                 contentDescription = stringResource(R.string.generic_back)
                             )
                         }
-
-                        IconButton(
-                            modifier = Modifier.fillMaxHeight(),
-                            onClick = {
-                                if (!inLauncherScreen) {
-                                    //不在主屏幕时才允许回到主页面
-                                    toMainScreen()
-                                }
-                            }
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_home_filled),
-                                contentDescription = stringResource(R.string.generic_main_menu)
-                            )
-                        }
                     }
                 }
             }
@@ -337,6 +317,8 @@ private fun <E: TitledNavKey> TopBar(
                 modifier = Modifier.constrainAs(title) {
                     centerVerticallyTo(parent)
                     start.linkTo(backCenter.end, margin = 16.dp)
+                    end.linkTo(navPill.start, margin = 8.dp)
+                    width = Dimension.fillToConstraints
                 },
                 targetState = parentRes to childRes
             ) { (parent, child) ->
@@ -421,20 +403,32 @@ private fun <E: TitledNavKey> TopBar(
                 }
 
                 IconButton(
-                    onClick = openFileManager
+                    onClick = toThemeSettings
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_folder_filled),
-                        contentDescription = null
+                        painter = painterResource(R.drawable.ic_format_paint_outlined),
+                        contentDescription = stringResource(R.string.settings_tab_launcher)
                     )
                 }
+            }
 
+            Row(
+                modifier = Modifier
+                    .constrainAs(navPill) {
+                        centerHorizontallyTo(parent)
+                        centerVerticallyTo(parent)
+                    }
+                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
                 TopBarRailItem(
-                    selected = inMultiplayerScreen,
-                    painter = painterResource(R.drawable.ic_group_filled),
-                    text = stringResource(R.string.terracotta),
+                    selected = inLauncherScreen,
+                    painter = painterResource(R.drawable.ic_home_filled),
+                    text = stringResource(R.string.generic_main_menu),
                     onClick = {
-                        if (!inMultiplayerScreen) toMultiplayerScreen()
+                        if (!inLauncherScreen) toMainScreen()
                     },
                 )
 
@@ -466,23 +460,12 @@ private fun TopBarRailItem(
     painter: Painter,
     text: String,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit = {},
-    textStyle: TextStyle = MaterialTheme.typography.labelMedium
+    onClick: () -> Unit = {}
 ) {
     TextRailItem(
         modifier = modifier,
         onClick = onClick,
-        text = {
-            AnimatedVisibility(visible = selected) {
-                Row {
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = text,
-                        style = textStyle
-                    )
-                }
-            }
-        },
+        text = {},
         icon = {
             Icon(
                 painter = painter,
@@ -564,6 +547,26 @@ private fun NavigationUI(
                         },
                         startGuideOnce = { keys ->
                             eventViewModel.sendStartGuideOnce(keys)
+                        },
+                        onOpenFolder = {
+                            eventViewModel.sendEvent(
+                                EventViewModel.Event.OpenFileManager(
+                                    rootPath = PathManager.DIR_FILES_EXTERNAL.absolutePath
+                                )
+                            )
+                        },
+                        onOpenMultiplayer = {
+                            screenBackStackModel.mainScreen.removeAndNavigateTo(
+                                removes = screenBackStackModel.clearBeforeNavKeys,
+                                screenKey = NormalNavKey.Multiplayer
+                            )
+                        },
+                        onOpenControls = {
+                            screenBackStackModel.settingsScreen.backStack.navigateOnce(NormalNavKey.Settings.ControlManager)
+                            screenBackStackModel.mainScreen.removeAndNavigateTo(
+                                removes = screenBackStackModel.clearBeforeNavKeys,
+                                screenKey = screenBackStackModel.settingsScreen
+                            )
                         }
                     )
                 }

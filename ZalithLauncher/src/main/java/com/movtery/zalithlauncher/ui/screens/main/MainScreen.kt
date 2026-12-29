@@ -182,7 +182,7 @@ fun MainScreen(
             modifier = Modifier
                 .fillMaxSize()
                 //自定义背景图存在时不叠加光晕
-                .then(if (isBackgroundValid) Modifier else Modifier.animatedThemeGlow())
+                .then(if (isBackgroundValid) Modifier else Modifier.animatedThemeGlow(LauncherSettings.launcherColorTheme.state))
         ) {
             TopBar(
                 modifier = Modifier

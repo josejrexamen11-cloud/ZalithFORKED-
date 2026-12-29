@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.theme
 
+import androidx.compose.ui.graphics.toArgb
 import kotlin.math.sin
 import kotlin.math.PI
 import kotlinx.coroutines.delay
@@ -608,33 +609,27 @@ private fun customDark(
     )
 }
 
-private const val AnimationFrames = 24
+private const val AnimationFrames = 32
 private const val AnimationFrameMillis = 250L
-private const val AnimationHueSwing = 25f
+private const val AnimationHueSwing = 60f
 
 /**
- * 动态主题：在种子色附近来回偏移色相。非动态主题返回 null
+ * 所有主题都在自身主色附近来回偏移色相
  */
 @Composable
-private fun rememberAnimatedScheme(theme: ColorThemeType, darkTheme: Boolean): ColorScheme? {
-    val frames = remember(theme, darkTheme) {
-        val seed = when (theme) {
-            ColorThemeType.AURORA -> if (darkTheme) 0xFF35C98E else 0xFF006C49
-            ColorThemeType.MIDNIGHT -> if (darkTheme) 0xFF9DB2FF else 0xFF243B8F
-            ColorThemeType.CRIMSON -> if (darkTheme) 0xFFFF6B6B else 0xFFA8001F
-            ColorThemeType.AMETHYST -> if (darkTheme) 0xFFC9A7FF else 0xFF5B2EA6
-            else -> null
-        }
-        seed?.let { argb ->
-            val hsv = FloatArray(3)
-            android.graphics.Color.colorToHSV(argb.toInt(), hsv)
-            List(AnimationFrames) { index ->
-                val swing = AnimationHueSwing * sin(2.0 * PI * index / AnimationFrames).toFloat()
-                val shifted = floatArrayOf((hsv[0] + swing + 360f) % 360f, hsv[1], hsv[2])
-                val color = Color(android.graphics.Color.HSVToColor(shifted))
-                if (darkTheme) customDark(color, PaletteStyle.TonalSpot)
-                else customLight(color, PaletteStyle.TonalSpot)
-            }
+private fun rememberAnimatedScheme(
+    seed: Color,
+    darkTheme: Boolean,
+    style: PaletteStyle,
+): ColorScheme {
+    val frames = remember(seed, darkTheme, style) {
+        val hsv = FloatArray(3)
+        android.graphics.Color.colorToHSV(seed.toArgb(), hsv)
+        List(AnimationFrames) { index ->
+            val swing = AnimationHueSwing * sin(2.0 * PI * index / AnimationFrames).toFloat()
+            val shifted = floatArrayOf((hsv[0] + swing + 360f) % 360f, hsv[1], hsv[2])
+            val color = Color(android.graphics.Color.HSVToColor(shifted))
+            if (darkTheme) customDark(color, style) else customLight(color, style)
         }
     }
 
@@ -642,7 +637,6 @@ private fun rememberAnimatedScheme(theme: ColorThemeType, darkTheme: Boolean): C
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
     LaunchedEffect(frames, lifecycle) {
-        if (frames == null) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 delay(AnimationFrameMillis)
@@ -651,7 +645,7 @@ private fun rememberAnimatedScheme(theme: ColorThemeType, darkTheme: Boolean): C
         }
     }
 
-    return frames?.get(frame)
+    return frames[frame]
 }
 
 @Composable
@@ -684,6 +678,10 @@ fun ZalithLauncherTheme(
                 ColorThemeType.VERDANTFIELD -> verdantFieldDark
                 ColorThemeType.URBAN_ASH -> urbanAshDark
                 ColorThemeType.VERDANT_DAWN -> verdantDawnDark
+                ColorThemeType.AURORA -> customDark(Color(0xFF35C98E), PaletteStyle.TonalSpot)
+                ColorThemeType.MIDNIGHT -> customDark(Color(0xFF9DB2FF), PaletteStyle.TonalSpot)
+                ColorThemeType.CRIMSON -> customDark(Color(0xFFFF6B6B), PaletteStyle.TonalSpot)
+                ColorThemeType.AMETHYST -> customDark(Color(0xFFC9A7FF), PaletteStyle.TonalSpot)
                 ColorThemeType.CUSTOM -> customDark(
                     color = customColor,
                     style = customPaletteStyle
@@ -699,6 +697,10 @@ fun ZalithLauncherTheme(
                 ColorThemeType.VERDANTFIELD -> verdantFieldLight
                 ColorThemeType.URBAN_ASH -> urbanAshLight
                 ColorThemeType.VERDANT_DAWN -> verdantDawnLight
+                ColorThemeType.AURORA -> customLight(Color(0xFF006C49), PaletteStyle.TonalSpot)
+                ColorThemeType.MIDNIGHT -> customLight(Color(0xFF243B8F), PaletteStyle.TonalSpot)
+                ColorThemeType.CRIMSON -> customLight(Color(0xFFA8001F), PaletteStyle.TonalSpot)
+                ColorThemeType.AMETHYST -> customLight(Color(0xFF5B2EA6), PaletteStyle.TonalSpot)
                 ColorThemeType.CUSTOM -> customLight(
                     color = customColor,
                     style = customPaletteStyle
@@ -728,7 +730,11 @@ fun ZalithLauncherTheme(
         }
     }
 
-    val animatedScheme = rememberAnimatedScheme(colorTheme, currentDarkTheme)
+    val animatedScheme = rememberAnimatedScheme(
+        seed = currentDisplayScheme.primary,
+        darkTheme = currentDarkTheme,
+        style = if (colorTheme == ColorThemeType.CUSTOM) customPaletteStyle else PaletteStyle.Vibrant,
+    )
 
     CompositionLocalProvider(
         LocalBackgroundViewModel provides backgroundViewModel,
@@ -736,7 +742,7 @@ fun ZalithLauncherTheme(
         LocalOverscrollFactory provides MiuixOverscrollFactory,
     ) {
         MaterialExpressiveTheme(
-            colorScheme = animatedScheme ?: currentDisplayScheme,
+            colorScheme = animatedScheme,
             motionScheme = MotionScheme.expressive(),
             typography = AppTypography,
             content = content

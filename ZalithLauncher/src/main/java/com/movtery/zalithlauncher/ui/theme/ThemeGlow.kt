@@ -159,7 +159,7 @@ fun Modifier.animatedThemeGlow(themeType: ColorThemeType): Modifier {
         }
 
         when (themeType) {
-            ColorThemeType.EMBERMIRE, ColorThemeType.CRIMSON -> {
+            ColorThemeType.EMBERMIRE -> {
                 glow(primary, 0.5f, 0.70f, w * 0.72f, 0.34f * darkFactor)
                 // Molten horizon and branching lava fissures.
                 ridge(listOf(0f to 0.72f, 0.16f to 0.67f, 0.31f to 0.76f,
@@ -175,6 +175,25 @@ fun Modifier.animatedThemeGlow(themeType: ColorThemeType): Modifier {
                     }
                     drawPath(crack, Color(0xFFFF6B32).copy(alpha = 0.55f),
                         style = Stroke(width = 1.4.dp.toPx()))
+                }
+            }
+
+            ColorThemeType.CRIMSON -> {
+                // A red eclipse, layered storm clouds and drifting ash distinguish
+                // Crimson from Embermire's ground-level lava scene.
+                glow(Color(0xFFFF263F), 0.72f, 0.25f, w * 0.42f, 0.34f)
+                drawCircle(Color(0xFFB91F38).copy(alpha = 0.72f), w * 0.105f,
+                    Offset(w * 0.72f, h * 0.25f))
+                drawCircle(Color(0xFFFF8A87).copy(alpha = 0.16f), w * 0.14f,
+                    Offset(w * 0.72f, h * 0.25f), style = Stroke(width = 2.dp.toPx()))
+                repeat(5) { i ->
+                    val cloud = Path().apply {
+                        val y = h * (0.38f + i * 0.075f) + sin(xPhase + i) * h * 0.018f
+                        moveTo(0f, y)
+                        cubicTo(w * 0.25f, y - h * 0.07f, w * 0.58f, y + h * 0.06f, w, y - h * 0.015f)
+                    }
+                    drawPath(cloud, Color(0xFF4A142B).copy(alpha = 0.22f + i * 0.025f),
+                        style = Stroke(width = (8 + i * 3).dp.toPx()))
                 }
             }
 
@@ -223,7 +242,7 @@ fun Modifier.animatedThemeGlow(themeType: ColorThemeType): Modifier {
                 glow(Color(0xFFBCEBFF), 0.75f, 0.24f, w * 0.38f, 0.18f)
             }
 
-            ColorThemeType.VERDANTFIELD, ColorThemeType.VERDANT_DAWN -> {
+            ColorThemeType.VERDANTFIELD -> {
                 glow(if (themeType == ColorThemeType.VERDANT_DAWN) Color(0xFFFFD28A) else primary,
                     0.72f, 0.20f, w * 0.52f, 0.28f)
                 ridge(listOf(0f to 0.72f, 0.18f to 0.60f, 0.38f to 0.76f,
@@ -236,6 +255,24 @@ fun Modifier.animatedThemeGlow(themeType: ColorThemeType): Modifier {
                     drawCircle(Color(0xFFFFE7A3).copy(alpha = p.alpha * 0.45f),
                         p.radius.dp.toPx(), Offset(x, y))
                 }
+            }
+
+            ColorThemeType.VERDANT_DAWN -> {
+                // Sunrise horizon with expanding golden rays.
+                val sunX = w * 0.72f
+                val sunY = h * (0.43f - yPhase * 0.08f)
+                drawCircle(Color(0xFFFFD58A).copy(alpha = 0.20f), w * 0.25f, Offset(sunX, sunY))
+                drawCircle(Color(0xFFFFD58A).copy(alpha = 0.88f), w * 0.075f, Offset(sunX, sunY))
+                repeat(9) { i ->
+                    val angle = (i - 4) * 0.18f
+                    drawLine(Color(0xFFFFD58A).copy(alpha = 0.12f),
+                        Offset(sunX, sunY), Offset(sunX + sin(angle) * w * 0.65f, sunY - h * 0.42f),
+                        1.5.dp.toPx())
+                }
+                ridge(listOf(0f to 0.77f, 0.2f to 0.65f, 0.43f to 0.78f,
+                    0.66f to 0.62f, 0.84f to 0.76f, 1f to 0.66f), Color(0xFF18382B), 0.78f)
+                ridge(listOf(0f to 0.91f, 0.25f to 0.79f, 0.48f to 0.92f,
+                    0.74f to 0.78f, 1f to 0.90f), Color(0xFF0B211A), 0.92f)
             }
 
             ColorThemeType.URBAN_ASH -> {
@@ -301,20 +338,33 @@ fun Modifier.animatedThemeGlow(themeType: ColorThemeType): Modifier {
                 }
             }
 
-            ColorThemeType.CUSTOM, ColorThemeType.DYNAMIC -> {
+            ColorThemeType.DYNAMIC -> {
                 glow(primary, 0.28f + 0.12f * sin(xPhase), 0.28f, w * 0.68f, 0.26f)
                 glow(tertiary, 0.78f, 0.56f + 0.06f * sin(xPhase), w * 0.50f, 0.16f)
                 aurora()
             }
         }
 
+            ColorThemeType.CUSTOM -> {
+                // Keep a user-picked colour in focus with a restrained flowing
+                // gradient and no preselected landscape or decorative palette.
+                glow(primary, 0.25f + 0.10f * sin(xPhase), 0.30f, w * 0.66f, 0.20f)
+                glow(tertiary, 0.78f, 0.62f + 0.05f * sin(xPhase + 2f), w * 0.48f, 0.13f)
+                val flow = Path().apply {
+                    moveTo(0f, h * 0.48f)
+                    cubicTo(w * 0.28f, h * (0.36f + 0.025f * sin(xPhase)),
+                        w * 0.66f, h * (0.59f - 0.025f * sin(xPhase)), w, h * 0.43f)
+                }
+                drawPath(flow, primary.copy(alpha = 0.18f), style = Stroke(width = h * 0.12f))
+            }
+
         // Theme-specific ambient particles. Custom and dynamic themes use a
         // restrained star/dust field so their user/system colours stay dominant.
         val particleColor = when (themeType) {
-            ColorThemeType.EMBERMIRE, ColorThemeType.CRIMSON -> Color(0xFFFFB16B)
+            ColorThemeType.EMBERMIRE -> Color(0xFFFFB16B)\n            ColorThemeType.CRIMSON -> Color(0xFFFF8290)
             ColorThemeType.VELVET_ROSE -> Color(0xFFFFC4D9)
             ColorThemeType.MISTWAVE -> Color(0xFFB7F4FF)
-            ColorThemeType.VERDANTFIELD, ColorThemeType.VERDANT_DAWN -> Color(0xFFD7F6A5)
+            ColorThemeType.VERDANTFIELD -> Color(0xFFD7F6A5)\n            ColorThemeType.VERDANT_DAWN -> Color(0xFFFFE3A5)
             ColorThemeType.AMETHYST -> Color(0xFFE9D7FF)
             else -> Color.White
         }

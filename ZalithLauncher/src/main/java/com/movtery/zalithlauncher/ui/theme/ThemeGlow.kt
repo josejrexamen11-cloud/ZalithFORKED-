@@ -9,8 +9,8 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU General Public License for more details.
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
@@ -26,7 +26,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -48,11 +47,11 @@ private data class ThemeParticle(
 )
 
 /**
- * Draws a slow, theme-coloured aurora scene behind launcher content.
- * Custom launcher backgrounds continue to take precedence in MainScreen.
+ * Gives every built-in theme its own animated scene instead of reusing one
+ * aurora animation for every palette. Custom wallpapers remain untouched.
  */
 @Composable
-fun Modifier.animatedThemeGlow(): Modifier {
+fun Modifier.animatedThemeGlow(themeType: ColorThemeType): Modifier {
     val scheme = MaterialTheme.colorScheme
     val primary = scheme.primary
     val secondary = scheme.secondary
@@ -60,222 +59,280 @@ fun Modifier.animatedThemeGlow(): Modifier {
     val background = scheme.background
     val isDark = background.luminance() < 0.5f
 
-    val transition = rememberInfiniteTransition(label = "AuroraThemeBackground")
-    val auroraPhase = transition.animateFloat(
+    val transition = rememberInfiniteTransition(label = "ThemeScene")
+    val horizontalPhase = transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 18000, easing = LinearEasing),
+            animation = tween(19000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "AuroraPhase"
+        label = "ThemeSceneHorizontal"
     )
-    val particlePhase = transition.animateFloat(
+    val verticalPhase = transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 24000, easing = LinearEasing),
+            animation = tween(27000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "ParticlePhase"
+        label = "ThemeSceneVertical"
     )
-
-    val particles = remember {
-        List(68) { index ->
-            ThemeParticle(
-                x = ((index * 37) % 101) / 100f,
-                y = ((index * 61) % 97) / 97f,
-                radius = 0.8f + ((index * 13) % 22) / 10f,
-                speed = 0.28f + ((index * 17) % 73) / 100f,
-                alpha = 0.34f + ((index * 19) % 52) / 100f,
-            )
-        }
+    val particles = List(76) { index ->
+        ThemeParticle(
+            x = ((index * 37) % 101) / 100f,
+            y = ((index * 61) % 97) / 97f,
+            radius = 0.8f + ((index * 13) % 22) / 10f,
+            speed = 0.18f + ((index * 17) % 73) / 100f,
+            alpha = 0.24f + ((index * 19) % 52) / 100f,
+        )
     }
 
     return drawBehind {
-        val width = size.width
-        val height = size.height
-        if (width <= 0f || height <= 0f) return@drawBehind
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@drawBehind
 
-        val phase = auroraPhase.value * (2f * PI.toFloat())
-        val travel = particlePhase.value
-        val ribbonOpacity = if (isDark) 1f else 0.48f
+        val xPhase = horizontalPhase.value * 2f * PI.toFloat()
+        val yPhase = verticalPhase.value
+        val darkFactor = if (isDark) 1f else 0.48f
 
-        // A soft colour wash gives the scene depth without replacing the selected theme.
         drawRect(
             brush = Brush.verticalGradient(
                 colors = listOf(
-                    primary.copy(alpha = if (isDark) 0.13f else 0.06f),
-                    secondary.copy(alpha = if (isDark) 0.09f else 0.035f),
-                    Color.Black.copy(alpha = if (isDark) 0.22f else 0.025f),
+                    primary.copy(alpha = 0.12f * darkFactor),
+                    secondary.copy(alpha = 0.09f * darkFactor),
+                    background.copy(alpha = if (isDark) 0.20f else 0.035f)
                 ),
-                startY = 0f,
-                endY = height
+                endY = h
             )
         )
 
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    primary.copy(alpha = if (isDark) 0.25f else 0.10f),
-                    Color.Transparent
+        fun glow(color: Color, x: Float, y: Float, radius: Float, alpha: Float) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(color.copy(alpha = alpha), Color.Transparent),
+                    center = Offset(w * x, h * y),
+                    radius = radius
                 ),
-                center = Offset(width * 0.34f, height * 0.17f),
-                radius = maxOf(width, height) * 0.72f
+                radius = radius,
+                center = Offset(w * x, h * y)
             )
-        )
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    tertiary.copy(alpha = if (isDark) 0.18f else 0.07f),
-                    Color.Transparent
-                ),
-                center = Offset(width * 0.82f, height * 0.23f),
-                radius = maxOf(width, height) * 0.58f
-            )
-        )
+        }
 
-        fun drawAuroraRibbon(
-            centerY: Float,
-            phaseOffset: Float,
-            color: Color,
-            opacity: Float,
-            depth: Float,
-        ) {
-            val y = height * centerY + sin(phase + phaseOffset) * height * 0.016f
-            val ribbonDepth = height * depth
+        fun ridge(points: List<Pair<Float, Float>>, color: Color, alpha: Float) {
             val path = Path().apply {
-                moveTo(0f, y)
-                cubicTo(
-                    width * 0.18f, y - height * 0.075f,
-                    width * 0.38f, y + height * 0.075f,
-                    width * 0.58f, y + height * 0.018f
-                )
-                cubicTo(
-                    width * 0.78f, y - height * 0.055f,
-                    width * 0.91f, y - height * 0.018f,
-                    width, y + height * 0.025f
-                )
-                lineTo(width, y + ribbonDepth)
-                cubicTo(
-                    width * 0.73f, y + ribbonDepth * 0.68f,
-                    width * 0.34f, y + ribbonDepth * 1.12f,
-                    0f, y + ribbonDepth * 0.82f
-                )
+                moveTo(0f, h)
+                points.forEach { (x, y) -> lineTo(w * x, h * y) }
+                lineTo(w, h)
                 close()
             }
-
-            drawPath(
-                path = path,
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        color.copy(alpha = opacity),
-                        color.copy(alpha = opacity * 0.48f),
-                        Color.Transparent
-                    ),
-                    startY = y - height * 0.06f,
-                    endY = y + ribbonDepth
-                )
-            )
-            drawPath(
-                path = path,
-                color = color.copy(alpha = opacity * 0.18f),
-                style = Stroke(width = 1.15.dp.toPx())
-            )
+            drawPath(path, color.copy(alpha = alpha))
         }
 
-        drawAuroraRibbon(
-            centerY = 0.105f,
-            phaseOffset = 0f,
-            color = primary,
-            opacity = 0.57f * ribbonOpacity,
-            depth = 0.19f
-        )
-        drawAuroraRibbon(
-            centerY = 0.175f,
-            phaseOffset = 2.1f,
-            color = secondary,
-            opacity = 0.43f * ribbonOpacity,
-            depth = 0.205f
-        )
-        drawAuroraRibbon(
-            centerY = 0.245f,
-            phaseOffset = 4.2f,
-            color = tertiary,
-            opacity = 0.31f * ribbonOpacity,
-            depth = 0.20f
-        )
-
-        // Distant mountain ridge.
-        val distantRidge = Path().apply {
-            moveTo(0f, height * 0.67f)
-            lineTo(width * 0.18f, height * 0.81f)
-            lineTo(width * 0.35f, height * 0.72f)
-            lineTo(width * 0.54f, height * 0.84f)
-            lineTo(width * 0.73f, height * 0.64f)
-            lineTo(width, height * 0.82f)
-            lineTo(width, height)
-            lineTo(0f, height)
-            close()
+        fun aurora() {
+            repeat(3) { band ->
+                val centerY = 0.12f + band * 0.075f
+                val wave = sin(xPhase + band * 1.7f) * h * 0.025f
+                val path = Path().apply {
+                    moveTo(-w * 0.04f, h * centerY + wave)
+                    cubicTo(w * 0.20f, h * (centerY - 0.09f) - wave,
+                        w * 0.54f, h * (centerY + 0.08f) + wave,
+                        w * 1.04f, h * (centerY + 0.015f))
+                    lineTo(w * 1.04f, h * (centerY + 0.20f))
+                    cubicTo(w * 0.68f, h * (centerY + 0.17f) + wave,
+                        w * 0.32f, h * (centerY + 0.29f) - wave,
+                        -w * 0.04f, h * (centerY + 0.20f))
+                    close()
+                }
+                val color = when (band) {
+                    0 -> primary
+                    1 -> secondary
+                    else -> tertiary
+                }
+                drawPath(path, Brush.verticalGradient(
+                    listOf(Color.Transparent, color.copy(alpha = 0.48f * darkFactor),
+                        color.copy(alpha = 0.20f * darkFactor), Color.Transparent),
+                    startY = h * centerY, endY = h * (centerY + 0.22f)
+                ))
+            }
         }
-        drawPath(
-            path = distantRidge,
-            brush = Brush.verticalGradient(
-                colors = listOf(
-                    secondary.copy(alpha = if (isDark) 0.17f else 0.07f),
-                    background.copy(alpha = if (isDark) 0.45f else 0.18f)
-                ),
-                startY = height * 0.63f,
-                endY = height
-            )
-        )
 
-        // Near ridge keeps the lower portion calm and gives white particles contrast.
-        val nearRidge = Path().apply {
-            moveTo(0f, height * 0.76f)
-            lineTo(width * 0.25f, height * 0.91f)
-            lineTo(width * 0.40f, height * 0.82f)
-            lineTo(width * 0.63f, height * 0.96f)
-            lineTo(width * 0.84f, height * 0.77f)
-            lineTo(width, height * 0.90f)
-            lineTo(width, height)
-            lineTo(0f, height)
-            close()
+        when (themeType) {
+            ColorThemeType.EMBERMIRE, ColorThemeType.CRIMSON -> {
+                glow(primary, 0.5f, 0.70f, w * 0.72f, 0.34f * darkFactor)
+                // Molten horizon and branching lava fissures.
+                ridge(listOf(0f to 0.72f, 0.16f to 0.67f, 0.31f to 0.76f,
+                    0.49f to 0.65f, 0.67f to 0.73f, 0.84f to 0.62f, 1f to 0.70f),
+                    Color(0xFF24100F), 0.88f)
+                repeat(9) { i ->
+                    val x = (i + 1) / 10f
+                    val y = 0.76f + ((i * 17) % 16) / 100f
+                    val crack = Path().apply {
+                        moveTo(w * x, h * y)
+                        lineTo(w * (x + 0.025f), h * (y - 0.035f))
+                        lineTo(w * (x + 0.043f), h * (y - 0.052f))
+                    }
+                    drawPath(crack, Color(0xFFFF6B32).copy(alpha = 0.55f),
+                        style = Stroke(width = 1.4.dp.toPx()))
+                }
+            }
+
+            ColorThemeType.VELVET_ROSE -> {
+                glow(Color(0xFFFF83B7), 0.25f + 0.1f * sin(xPhase), 0.23f, w * 0.65f, 0.27f)
+                // Soft rose petals drift diagonally.
+                particles.take(34).forEachIndexed { i, p ->
+                    val x = ((p.x + yPhase * 0.10f + sin(xPhase + i) * 0.012f) % 1f) * w
+                    val y = ((p.y + yPhase * p.speed * 0.45f) % 1f) * h
+                    drawOval(Color(0xFFFFA4C8).copy(alpha = p.alpha * 0.58f),
+                        Offset(x, y), androidx.compose.ui.geometry.Size(p.radius.dp.toPx() * 2.0f,
+                            p.radius.dp.toPx() * 1.1f))
+                }
+                ridge(listOf(0f to 0.82f, 0.2f to 0.74f, 0.38f to 0.83f,
+                    0.62f to 0.72f, 0.82f to 0.80f, 1f to 0.73f), Color(0xFF281725), 0.58f)
+            }
+
+            ColorThemeType.MISTWAVE -> {
+                repeat(4) { i ->
+                    val y = h * (0.42f + i * 0.105f)
+                    val wave = Path().apply {
+                        moveTo(0f, y)
+                        cubicTo(w * 0.25f, y - h * 0.06f * sin(xPhase + i),
+                            w * 0.68f, y + h * 0.055f * sin(xPhase + i + 1f), w, y)
+                    }
+                    drawPath(wave, (if (i % 2 == 0) primary else tertiary).copy(alpha = 0.36f),
+                        style = Stroke(width = (2.5f + i) .dp.toPx()))
+                }
+                repeat(7) { i ->
+                    val x = w * ((i * 17 % 100) / 100f)
+                    val y = h * (0.25f + ((i * 29 % 60) / 100f))
+                    drawCircle(Color.White.copy(alpha = 0.20f),
+                        2.dp.toPx() + (i % 3) * 1.dp.toPx(),
+                        Offset(x, y - yPhase * h * 0.2f))
+                }
+                glow(tertiary, 0.48f, 0.34f, w * 0.62f, 0.22f)
+            }
+
+            ColorThemeType.GLACIER -> {
+                aurora()
+                ridge(listOf(0f to 0.74f, 0.19f to 0.43f, 0.30f to 0.62f,
+                    0.49f to 0.35f, 0.68f to 0.64f, 0.84f to 0.40f, 1f to 0.73f),
+                    Color(0xFF172C43), 0.88f)
+                ridge(listOf(0f to 0.86f, 0.23f to 0.62f, 0.42f to 0.84f,
+                    0.63f to 0.60f, 0.82f to 0.82f, 1f to 0.65f), Color(0xFF071724), 0.92f)
+                glow(Color(0xFFBCEBFF), 0.75f, 0.24f, w * 0.38f, 0.18f)
+            }
+
+            ColorThemeType.VERDANTFIELD, ColorThemeType.VERDANT_DAWN -> {
+                glow(if (themeType == ColorThemeType.VERDANT_DAWN) Color(0xFFFFD28A) else primary,
+                    0.72f, 0.20f, w * 0.52f, 0.28f)
+                ridge(listOf(0f to 0.72f, 0.18f to 0.60f, 0.38f to 0.76f,
+                    0.58f to 0.58f, 0.79f to 0.72f, 1f to 0.57f), Color(0xFF102D24), 0.82f)
+                ridge(listOf(0f to 0.88f, 0.24f to 0.74f, 0.45f to 0.89f,
+                    0.72f to 0.75f, 1f to 0.87f), Color(0xFF071B16), 0.92f)
+                particles.take(28).forEach { p ->
+                    val x = p.x * w
+                    val y = ((p.y + yPhase * p.speed * 0.2f) % 1f) * h
+                    drawCircle(Color(0xFFFFE7A3).copy(alpha = p.alpha * 0.45f),
+                        p.radius.dp.toPx(), Offset(x, y))
+                }
+            }
+
+            ColorThemeType.URBAN_ASH -> {
+                glow(tertiary, 0.78f, 0.30f, w * 0.48f, 0.20f)
+                // A skyline with moving window lights and slanted rain.
+                val buildingColor = Color(0xFF101A2C)
+                for (i in 0..11) {
+                    val bw = w * (0.045f + (i % 3) * 0.012f)
+                    val x = i * w / 11.5f
+                    val bh = h * (0.20f + ((i * 19) % 28) / 100f)
+                    drawRect(buildingColor, Offset(x, h - bh), androidx.compose.ui.geometry.Size(bw, bh))
+                    for (row in 0..3) for (col in 0..1) {
+                        val wx = x + bw * (0.25f + col * 0.42f)
+                        val wy = h - bh + h * (0.035f + row * 0.045f)
+                        drawRect(primary.copy(alpha = 0.25f + ((i + row + col) % 3) * 0.12f),
+                            Offset(wx, wy), androidx.compose.ui.geometry.Size(2.dp.toPx(), 3.dp.toPx()))
+                    }
+                }
+                repeat(42) { i ->
+                    val x = ((i * 23 % 100) / 100f) * w
+                    val y = ((i * 31 / 42f + yPhase * 0.7f) % 1f) * h
+                    drawLine(Color(0xFFB8D8FF).copy(alpha = 0.16f), Offset(x, y),
+                        Offset(x - 5.dp.toPx(), y + 15.dp.toPx()), 1.dp.toPx())
+                }
+            }
+
+            ColorThemeType.AURORA -> {
+                aurora()
+                ridge(listOf(0f to 0.76f, 0.18f to 0.83f, 0.35f to 0.72f,
+                    0.54f to 0.87f, 0.73f to 0.66f, 0.88f to 0.80f, 1f to 0.72f),
+                    Color(0xFF07151B), 0.86f)
+                ridge(listOf(0f to 0.90f, 0.23f to 0.81f, 0.42f to 0.94f,
+                    0.66f to 0.82f, 0.84f to 0.91f, 1f to 0.84f), Color(0xFF030B10), 0.95f)
+            }
+
+            ColorThemeType.MIDNIGHT -> {
+                glow(Color(0xFF7896FF), 0.72f, 0.22f, w * 0.55f, 0.22f)
+                // Star field and a softly glowing moon.
+                drawCircle(Color(0xFFE4E9FF).copy(alpha = 0.86f), w * 0.055f,
+                    Offset(w * 0.76f, h * 0.23f))
+                drawCircle(background, w * 0.052f, Offset(w * 0.78f, h * 0.21f))
+                ridge(listOf(0f to 0.78f, 0.24f to 0.67f, 0.46f to 0.81f,
+                    0.68f to 0.62f, 1f to 0.77f), Color(0xFF10172C), 0.9f)
+            }
+
+            ColorThemeType.AMETHYST -> {
+                glow(Color(0xFFC9A7FF), 0.50f, 0.40f, w * 0.70f, 0.25f)
+                // Faceted crystal spires.
+                for (i in 0..6) {
+                    val x = w * (0.08f + i * 0.145f)
+                    val top = h * (0.48f + (i % 3) * 0.08f)
+                    val path = Path().apply {
+                        moveTo(x, h * 0.96f)
+                        lineTo(x - w * 0.045f, top + h * 0.10f)
+                        lineTo(x + w * 0.005f, top)
+                        lineTo(x + w * 0.05f, top + h * 0.12f)
+                        lineTo(x + w * 0.035f, h * 0.96f)
+                        close()
+                    }
+                    drawPath(path, (if (i % 2 == 0) primary else tertiary).copy(alpha = 0.26f))
+                    drawLine(Color.White.copy(alpha = 0.20f), Offset(x + w * 0.005f, top),
+                        Offset(x + w * 0.035f, h * 0.96f), 1.dp.toPx())
+                }
+            }
+
+            ColorThemeType.CUSTOM, ColorThemeType.DYNAMIC -> {
+                glow(primary, 0.28f + 0.12f * sin(xPhase), 0.28f, w * 0.68f, 0.26f)
+                glow(tertiary, 0.78f, 0.56f + 0.06f * sin(xPhase), w * 0.50f, 0.16f)
+                aurora()
+            }
         }
-        drawPath(
-            path = nearRidge,
-            color = Color.Black.copy(alpha = if (isDark) 0.48f else 0.10f)
-        )
 
-        // Subtle edge shading helps translucent cards and controls read as glass.
+        // Theme-specific ambient particles. Custom and dynamic themes use a
+        // restrained star/dust field so their user/system colours stay dominant.
+        val particleColor = when (themeType) {
+            ColorThemeType.EMBERMIRE, ColorThemeType.CRIMSON -> Color(0xFFFFB16B)
+            ColorThemeType.VELVET_ROSE -> Color(0xFFFFC4D9)
+            ColorThemeType.MISTWAVE -> Color(0xFFB7F4FF)
+            ColorThemeType.VERDANTFIELD, ColorThemeType.VERDANT_DAWN -> Color(0xFFD7F6A5)
+            ColorThemeType.AMETHYST -> Color(0xFFE9D7FF)
+            else -> Color.White
+        }
+        particles.forEachIndexed { index, p ->
+            val x = (p.x + sin(xPhase + index * 0.7f) * 0.009f).coerceIn(0f, 1f) * w
+            val y = ((p.y + yPhase * p.speed) % 1f) * h
+            val radius = p.radius.dp.toPx()
+            drawCircle(particleColor.copy(alpha = p.alpha * 0.52f), radius, Offset(x, y))
+        }
+
         drawRect(
             brush = Brush.horizontalGradient(
                 colors = listOf(
-                    Color.Black.copy(alpha = if (isDark) 0.20f else 0.035f),
+                    Color.Black.copy(alpha = if (isDark) 0.16f else 0.025f),
                     Color.Transparent,
-                    Color.Black.copy(alpha = if (isDark) 0.20f else 0.035f)
+                    Color.Black.copy(alpha = if (isDark) 0.16f else 0.025f)
                 )
             )
         )
-
-        val particleOpacity = if (isDark) 0.78f else 0.34f
-        particles.forEach { particle ->
-            val xDrift = sin(travel * 2f * PI.toFloat() + particle.x * 9f) * width * 0.006f
-            val x = (particle.x * width + xDrift).coerceIn(0f, width)
-            val y = ((particle.y + travel * particle.speed) % 1f) * height
-            val center = Offset(x, y)
-            val radius = particle.radius.dp.toPx()
-
-            drawCircle(
-                color = Color.White.copy(alpha = particle.alpha * particleOpacity * 0.20f),
-                radius = radius * 2.7f,
-                center = center
-            )
-            drawCircle(
-                color = Color.White.copy(alpha = particle.alpha * particleOpacity),
-                radius = radius,
-                center = center
-            )
-        }
     }
 }

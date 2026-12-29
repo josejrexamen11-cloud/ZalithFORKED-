@@ -338,6 +338,11 @@ fun Modifier.animatedThemeGlow(themeType: ColorThemeType): Modifier {
                 }
             }
 
+            ColorThemeType.CUSTOM -> {
+                glow(primary, 0.28f, 0.30f, w * 0.66f, 0.20f)
+                glow(tertiary, 0.78f, 0.58f, w * 0.48f, 0.14f)
+            }
+
             ColorThemeType.DYNAMIC -> {
                 glow(primary, 0.28f + 0.12f * sin(xPhase), 0.28f, w * 0.68f, 0.26f)
                 glow(tertiary, 0.78f, 0.56f + 0.06f * sin(xPhase), w * 0.50f, 0.16f)

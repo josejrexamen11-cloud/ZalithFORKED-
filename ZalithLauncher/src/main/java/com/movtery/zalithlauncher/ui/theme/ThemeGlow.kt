@@ -350,19 +350,6 @@ fun Modifier.animatedThemeGlow(themeType: ColorThemeType): Modifier {
             }
         }
 
-            ColorThemeType.CUSTOM -> {
-                // Keep a user-picked colour in focus with a restrained flowing
-                // gradient and no preselected landscape or decorative palette.
-                glow(primary, 0.25f + 0.10f * sin(xPhase), 0.30f, w * 0.66f, 0.20f)
-                glow(tertiary, 0.78f, 0.62f + 0.05f * sin(xPhase + 2f), w * 0.48f, 0.13f)
-                val flow = Path().apply {
-                    moveTo(0f, h * 0.48f)
-                    cubicTo(w * 0.28f, h * (0.36f + 0.025f * sin(xPhase)),
-                        w * 0.66f, h * (0.59f - 0.025f * sin(xPhase)), w, h * 0.43f)
-                }
-                drawPath(flow, primary.copy(alpha = 0.18f), style = Stroke(width = h * 0.12f))
-            }
-
         // Theme-specific ambient particles. Custom and dynamic themes use a
         // restrained star/dust field so their user/system colours stay dominant.
         val particleColor = when (themeType) {

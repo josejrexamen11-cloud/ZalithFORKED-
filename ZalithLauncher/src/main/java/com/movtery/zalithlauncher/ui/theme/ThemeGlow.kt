@@ -353,10 +353,12 @@ fun Modifier.animatedThemeGlow(themeType: ColorThemeType): Modifier {
         // Theme-specific ambient particles. Custom and dynamic themes use a
         // restrained star/dust field so their user/system colours stay dominant.
         val particleColor = when (themeType) {
-            ColorThemeType.EMBERMIRE -> Color(0xFFFFB16B)\n            ColorThemeType.CRIMSON -> Color(0xFFFF8290)
+            ColorThemeType.EMBERMIRE -> Color(0xFFFFB16B)
+            ColorThemeType.CRIMSON -> Color(0xFFFF8290)
             ColorThemeType.VELVET_ROSE -> Color(0xFFFFC4D9)
             ColorThemeType.MISTWAVE -> Color(0xFFB7F4FF)
-            ColorThemeType.VERDANTFIELD -> Color(0xFFD7F6A5)\n            ColorThemeType.VERDANT_DAWN -> Color(0xFFFFE3A5)
+            ColorThemeType.VERDANTFIELD -> Color(0xFFD7F6A5)
+            ColorThemeType.VERDANT_DAWN -> Color(0xFFFFE3A5)
             ColorThemeType.AMETHYST -> Color(0xFFE9D7FF)
             else -> Color.White
         }

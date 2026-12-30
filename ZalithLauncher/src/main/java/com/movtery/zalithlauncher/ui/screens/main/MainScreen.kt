@@ -89,6 +89,7 @@ import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
+import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.components.CardTitleLayout
 import com.movtery.zalithlauncher.ui.components.TextRailItem
 import com.movtery.zalithlauncher.ui.guide.sendStartGuideOnce
@@ -187,7 +188,25 @@ fun MainScreen(
             TopBar(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp),
+                    .height(56.dp)
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                    .clip(MaterialTheme.shapes.extraLarge)
+                    .backgroundGlass(
+                        blur = 28,
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.16f)
+                    )
+                    .border(
+                        width = 1.dp,
+                        brush = androidx.compose.ui.graphics.Brush.linearGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = 0.48f),
+                                Color.White.copy(alpha = 0.10f),
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.24f),
+                                Color.White.copy(alpha = 0.30f)
+                            )
+                        ),
+                        shape = MaterialTheme.shapes.extraLarge
+                    ),
                 mainScreenKey = mainScreenKey,
                 inLauncherScreen = inLauncherScreen,
                 taskRunning = taskRunning,

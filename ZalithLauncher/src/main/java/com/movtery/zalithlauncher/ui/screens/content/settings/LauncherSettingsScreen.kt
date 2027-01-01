@@ -23,6 +23,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
@@ -164,36 +165,13 @@ fun LauncherSettingsScreen(
                         updateOperation = { customColorOperation = it }
                     )
 
-                    EnumSettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Top,
-                        unit = LauncherSettings.launcherColorTheme,
-                        title = stringResource(R.string.settings_launcher_color_theme_title),
-                        summary = stringResource(R.string.settings_launcher_color_theme_summary),
-                        entries = ColorThemeType.entries,
-                        getRadioEnable = { enum ->
-                            enum != ColorThemeType.DYNAMIC || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-                        },
-                        getRadioText = { enum ->
-                            when (enum) {
-                                ColorThemeType.DYNAMIC -> stringResource(R.string.theme_color_dynamic)
-                                ColorThemeType.EMBERMIRE -> stringResource(R.string.theme_color_embermire)
-                                ColorThemeType.VELVET_ROSE -> stringResource(R.string.theme_color_velvet_rose)
-                                ColorThemeType.MISTWAVE -> stringResource(R.string.theme_color_mistwave)
-                                ColorThemeType.GLACIER -> stringResource(R.string.theme_color_glacier)
-                                ColorThemeType.VERDANTFIELD -> stringResource(R.string.theme_color_verdant_field)
-                                ColorThemeType.URBAN_ASH -> stringResource(R.string.theme_color_urban_ash)
-                                ColorThemeType.VERDANT_DAWN -> stringResource(R.string.theme_color_verdant_dawn)
-                                ColorThemeType.AURORA -> stringResource(R.string.theme_color_aurora)
-                                ColorThemeType.MIDNIGHT -> stringResource(R.string.theme_color_midnight)
-                                ColorThemeType.CRIMSON -> stringResource(R.string.theme_color_crimson)
-                                ColorThemeType.AMETHYST -> stringResource(R.string.theme_color_amethyst)
-                                ColorThemeType.CUSTOM -> stringResource(R.string.generic_custom)
+                    ThemeGallery(
+                        selected = LauncherSettings.launcherColorTheme.state,
+                        onSelect = { theme ->
+                            LauncherSettings.launcherColorTheme.save(theme)
+                            if (theme == ColorThemeType.CUSTOM) {
+                                customColorOperation = CustomColorOperation.Dialog
                             }
-                        },
-                        maxItemsInEachRow = 1,
-                        onRadioClick = { enum ->
-                            if (enum == ColorThemeType.CUSTOM) customColorOperation = CustomColorOperation.Dialog
                         }
                     )
 
@@ -439,6 +417,118 @@ fun LauncherSettingsScreen(
             }
         }
     }
+}
+
+
+@Composable
+private fun ThemeGallery(
+    selected: ColorThemeType,
+    onSelect: (ColorThemeType) -> Unit
+) {
+    val themes = ColorThemeType.entries.filter {
+        it != ColorThemeType.DYNAMIC || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    }
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.settings_launcher_color_theme_title),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+        Text(
+            text = stringResource(R.string.settings_launcher_color_theme_summary),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+        themes.chunked(2).forEach { rowThemes ->
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                rowThemes.forEach { theme ->
+                    val colors = themePreviewColors(theme)
+                    val isSelected = selected == theme
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .border(
+                                width = if (isSelected) 2.dp else 1.dp,
+                                color = if (isSelected) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.outlineVariant,
+                                shape = MaterialTheme.shapes.large
+                            )
+                            .clickable { onSelect(theme) },
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow
+                    ) {
+                        Column(modifier = Modifier.padding(10.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().height(42.dp),
+                                horizontalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                colors.forEach { color ->
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight()
+                                            .background(color)
+                                    )
+                                }
+                            }
+                            Text(
+                                text = theme.displayName(),
+                                style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.padding(top = 8.dp)
+                            )
+                            Text(
+                                text = if (isSelected) "SELECTED" else " "
+                                ,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+                if (rowThemes.size == 1) Spacer(modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColorThemeType.displayName(): String = when (this) {
+    ColorThemeType.DYNAMIC -> stringResource(R.string.theme_color_dynamic)
+    ColorThemeType.EMBERMIRE -> stringResource(R.string.theme_color_embermire)
+    ColorThemeType.VELVET_ROSE -> stringResource(R.string.theme_color_velvet_rose)
+    ColorThemeType.MISTWAVE -> stringResource(R.string.theme_color_mistwave)
+    ColorThemeType.GLACIER -> stringResource(R.string.theme_color_glacier)
+    ColorThemeType.VERDANTFIELD -> stringResource(R.string.theme_color_verdant_field)
+    ColorThemeType.URBAN_ASH -> stringResource(R.string.theme_color_urban_ash)
+    ColorThemeType.VERDANT_DAWN -> stringResource(R.string.theme_color_verdant_dawn)
+    ColorThemeType.AURORA -> stringResource(R.string.theme_color_aurora)
+    ColorThemeType.MIDNIGHT -> stringResource(R.string.theme_color_midnight)
+    ColorThemeType.CRIMSON -> stringResource(R.string.theme_color_crimson)
+    ColorThemeType.AMETHYST -> stringResource(R.string.theme_color_amethyst)
+    ColorThemeType.CUSTOM -> stringResource(R.string.generic_custom)
+}
+
+private fun themePreviewColors(theme: ColorThemeType): List<Color> = when (theme) {
+    ColorThemeType.EMBERMIRE -> listOf(Color(0xFF21100D), Color(0xFF8F321D), Color(0xFFFF8A3D))
+    ColorThemeType.CRIMSON -> listOf(Color(0xFF180C1B), Color(0xFF76243B), Color(0xFFE45B68))
+    ColorThemeType.VELVET_ROSE -> listOf(Color(0xFF251522), Color(0xFF9B526F), Color(0xFFE9A4BC))
+    ColorThemeType.MISTWAVE -> listOf(Color(0xFF102A38), Color(0xFF347D91), Color(0xFF9ADCE5))
+    ColorThemeType.GLACIER -> listOf(Color(0xFF101D35), Color(0xFF477FAD), Color(0xFFB8E6F5))
+    ColorThemeType.VERDANTFIELD -> listOf(Color(0xFF10271C), Color(0xFF39764A), Color(0xFFB4D48B))
+    ColorThemeType.VERDANT_DAWN -> listOf(Color(0xFF39251D), Color(0xFFB9783E), Color(0xFFFFD28A))
+    ColorThemeType.URBAN_ASH -> listOf(Color(0xFF101722), Color(0xFF354A63), Color(0xFF8FAFC9))
+    ColorThemeType.AURORA -> listOf(Color(0xFF071A25), Color(0xFF176B62), Color(0xFF72CDB1))
+    ColorThemeType.MIDNIGHT -> listOf(Color(0xFF080D20), Color(0xFF293B73), Color(0xFF9DB2FF))
+    ColorThemeType.AMETHYST -> listOf(Color(0xFF1B102B), Color(0xFF694A91), Color(0xFFC9A7FF))
+    ColorThemeType.DYNAMIC -> listOf(Color(0xFF26334B), Color(0xFF536B91), Color(0xFFB2C8E8))
+    ColorThemeType.CUSTOM -> listOf(Color(0xFF303030), Color(0xFF777777), Color(0xFFBBBBBB))
 }
 
 @Composable

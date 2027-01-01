@@ -176,6 +176,14 @@ fun LauncherSettingsScreen(
                         }
                     )
 
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        unit = LauncherSettings.launcherLiquidGlass,
+                        title = "Liquid Glass",
+                        summary = "Use translucent surfaces with layered depth. Turn off for solid surfaces."
+                    )
+
                     ListSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Middle,

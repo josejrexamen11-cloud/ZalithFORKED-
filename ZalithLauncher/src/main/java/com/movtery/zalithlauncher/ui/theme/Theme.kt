@@ -738,13 +738,21 @@ fun ZalithLauncherTheme(
 
     // Liquid Glass is opt-in at runtime; disabled mode restores opaque Material surfaces.
     val glassScheme = if (LauncherSettings.launcherLiquidGlass.state) animatedScheme.copy(
-        surface = animatedScheme.surface.copy(alpha = if (currentDarkTheme) 0.74f else 0.90f),
-        surfaceVariant = animatedScheme.surfaceVariant.copy(alpha = if (currentDarkTheme) 0.72f else 0.89f),
-        surfaceContainerLowest = animatedScheme.surfaceContainerLowest.copy(alpha = if (currentDarkTheme) 0.40f else 0.76f),
-        surfaceContainerLow = animatedScheme.surfaceContainerLow.copy(alpha = if (currentDarkTheme) 0.54f else 0.82f),
-        surfaceContainer = animatedScheme.surfaceContainer.copy(alpha = if (currentDarkTheme) 0.63f else 0.87f),
-        surfaceContainerHigh = animatedScheme.surfaceContainerHigh.copy(alpha = if (currentDarkTheme) 0.71f else 0.91f),
-        surfaceContainerHighest = animatedScheme.surfaceContainerHighest.copy(alpha = if (currentDarkTheme) 0.79f else 0.95f),
+        // Translucent Material surfaces make the treatment consistent across
+        // cards, menus, sheets, dialogs and navigation surfaces using the scheme.
+        surface = animatedScheme.surface.copy(alpha = if (currentDarkTheme) 0.66f else 0.78f),
+        surfaceVariant = animatedScheme.surfaceVariant.copy(alpha = if (currentDarkTheme) 0.62f else 0.76f),
+        surfaceContainerLowest = animatedScheme.surfaceContainerLowest.copy(alpha = if (currentDarkTheme) 0.34f else 0.62f),
+        surfaceContainerLow = animatedScheme.surfaceContainerLow.copy(alpha = if (currentDarkTheme) 0.43f else 0.68f),
+        surfaceContainer = animatedScheme.surfaceContainer.copy(alpha = if (currentDarkTheme) 0.52f else 0.73f),
+        surfaceContainerHigh = animatedScheme.surfaceContainerHigh.copy(alpha = if (currentDarkTheme) 0.60f else 0.79f),
+        surfaceContainerHighest = animatedScheme.surfaceContainerHighest.copy(alpha = if (currentDarkTheme) 0.68f else 0.84f),
+        primaryContainer = animatedScheme.primaryContainer.copy(alpha = if (currentDarkTheme) 0.68f else 0.78f),
+        secondaryContainer = animatedScheme.secondaryContainer.copy(alpha = if (currentDarkTheme) 0.64f else 0.76f),
+        tertiaryContainer = animatedScheme.tertiaryContainer.copy(alpha = if (currentDarkTheme) 0.64f else 0.76f),
+        errorContainer = animatedScheme.errorContainer.copy(alpha = if (currentDarkTheme) 0.72f else 0.82f),
+        outline = animatedScheme.outline.copy(alpha = if (currentDarkTheme) 0.58f else 0.48f),
+        outlineVariant = animatedScheme.outlineVariant.copy(alpha = if (currentDarkTheme) 0.42f else 0.34f),
     ) else animatedScheme
 
     CompositionLocalProvider(

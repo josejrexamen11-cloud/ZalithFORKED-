@@ -362,11 +362,33 @@ fun Modifier.animatedThemeGlow(themeType: ColorThemeType): Modifier {
             ColorThemeType.AMETHYST -> Color(0xFFE9D7FF)
             else -> Color.White
         }
-        particles.forEachIndexed { index, p ->
-            val x = (p.x + sin(xPhase + index * 0.7f) * 0.009f).coerceIn(0f, 1f) * w
-            val y = ((p.y + yPhase * p.speed) % 1f) * h
-            val radius = p.radius.dp.toPx()
-            drawCircle(particleColor.copy(alpha = p.alpha * 0.52f), radius, Offset(x, y))
+        when (themeType) {
+            ColorThemeType.EMBERMIRE -> particles.take(42).forEachIndexed { index, p ->
+                val x = (p.x + sin(xPhase + index) * 0.018f).coerceIn(0f, 1f) * w
+                val y = ((p.y - yPhase * p.speed * 0.72f + 1f) % 1f) * h
+                drawCircle(Color(0xFFFF9A4D).copy(alpha = p.alpha * 0.62f),
+                    p.radius.dp.toPx(), Offset(x, y))
+            }
+            ColorThemeType.CRIMSON -> particles.take(30).forEachIndexed { index, p ->
+                val x = ((p.x + yPhase * p.speed * 0.10f) % 1f) * w
+                val y = ((p.y + yPhase * p.speed * 0.35f) % 1f) * h
+                drawOval(Color(0xFFFF8290).copy(alpha = p.alpha * 0.42f),
+                    Offset(x, y), androidx.compose.ui.geometry.Size(2.dp.toPx(), 4.dp.toPx()))
+            }
+            ColorThemeType.MIDNIGHT, ColorThemeType.AURORA -> particles.take(38).forEachIndexed { index, p ->
+                val twinkle = (0.35f + 0.65f * sin(xPhase * 0.35f + index * 1.9f).let { kotlin.math.abs(it) })
+                val x = p.x * w
+                val y = p.y * h
+                drawCircle(Color(0xFFE2EEFF).copy(alpha = p.alpha * twinkle * 0.52f),
+                    (p.radius * 0.7f).dp.toPx(), Offset(x, y))
+            }
+            ColorThemeType.AMETHYST -> particles.take(20).forEachIndexed { index, p ->
+                val x = (p.x + sin(xPhase * 0.45f + index) * 0.012f) * w
+                val y = ((p.y - yPhase * p.speed * 0.12f + 1f) % 1f) * h
+                drawCircle(Color(0xFFE9D7FF).copy(alpha = p.alpha * 0.30f),
+                    (p.radius * 0.65f).dp.toPx(), Offset(x, y))
+            }
+            else -> Unit
         }
 
         drawRect(

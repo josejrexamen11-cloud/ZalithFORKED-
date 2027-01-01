@@ -611,7 +611,7 @@ private fun customDark(
 
 private const val AnimationFrames = 32
 private const val AnimationFrameMillis = 250L
-private const val AnimationHueSwing = 60f
+private const val AnimationHueSwing = 0f
 
 /**
  * 所有主题都在自身主色附近来回偏移色相

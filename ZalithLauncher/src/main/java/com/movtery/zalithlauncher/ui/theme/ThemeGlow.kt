@@ -391,6 +391,56 @@ fun Modifier.animatedThemeGlow(themeType: ColorThemeType): Modifier {
             else -> Unit
         }
 
+        // A slow moving light current gives every scene visible motion,
+        // including themes whose main landmark (moon, sun or crystals) is static.
+        val driftColor = when (themeType) {
+            ColorThemeType.EMBERMIRE -> Color(0xFFFFA45C)
+            ColorThemeType.CRIMSON -> Color(0xFFFF718A)
+            ColorThemeType.VELVET_ROSE -> Color(0xFFFFB8D0)
+            ColorThemeType.MISTWAVE -> Color(0xFFB5F5FF)
+            ColorThemeType.GLACIER, ColorThemeType.AURORA -> Color(0xFFB9F5FF)
+            ColorThemeType.VERDANTFIELD -> Color(0xFFD6F6A5)
+            ColorThemeType.VERDANT_DAWN -> Color(0xFFFFD58A)
+            ColorThemeType.URBAN_ASH -> Color(0xFF9CCBFF)
+            ColorThemeType.MIDNIGHT -> Color(0xFFDCE6FF)
+            ColorThemeType.AMETHYST -> Color(0xFFE2C5FF)
+            else -> primary
+        }
+        repeat(18) { index ->
+            val seed = particles[index]
+            val travel = (xPhase / (2f * PI.toFloat()) * (0.10f + seed.speed * 0.10f))
+            val x = ((seed.x + travel + 1f) % 1f) * w
+            val bob = sin(xPhase * 0.55f + index * 1.31f) * h * 0.012f
+            val y = (seed.y * h + bob + yPhase * h * 0.025f) % h
+            val pulse = 0.55f + 0.45f * kotlin.math.abs(
+                sin(xPhase * 0.42f + index * 0.83f)
+            )
+            drawCircle(
+                color = driftColor.copy(alpha = seed.alpha * 0.22f * pulse),
+                radius = (seed.radius * 0.75f).dp.toPx(),
+                center = Offset(x, y)
+            )
+        }
+
+        // A faint diagonal sheen travels across the scene without washing out
+        // the theme artwork or foreground controls.
+        val sheenX = ((horizontalPhase.value * 1.35f) - 0.18f) * w
+        val sheen = Path().apply {
+            moveTo(sheenX, 0f)
+            lineTo(sheenX + w * 0.16f, 0f)
+            lineTo(sheenX - w * 0.10f, h)
+            lineTo(sheenX - w * 0.26f, h)
+            close()
+        }
+        drawPath(
+            sheen,
+            Brush.horizontalGradient(
+                colors = listOf(Color.Transparent, driftColor.copy(alpha = 0.035f), Color.Transparent),
+                startX = sheenX - w * 0.26f,
+                endX = sheenX + w * 0.16f
+            )
+        )
+
         drawRect(
             brush = Brush.horizontalGradient(
                 colors = listOf(

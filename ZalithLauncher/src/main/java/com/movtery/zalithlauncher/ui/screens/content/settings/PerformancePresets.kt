@@ -31,6 +31,7 @@ private enum class PerformancePreset(
     BALANCED(R.string.preset_balanced, 85, false, false, true, R.string.preset_balanced_desc),
     PERFORMANCE(R.string.preset_performance, 70, false, true, true, R.string.preset_performance_desc);
 
+    @Composable
     fun isActive(): Boolean =
         RendererSettings.resolutionRule.state == ResolutionRule.PERCENTAGE &&
                 RendererSettings.resolutionRatio.state == resolution &&

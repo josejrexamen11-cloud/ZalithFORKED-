@@ -738,21 +738,27 @@ fun ZalithLauncherTheme(
 
     // Liquid Glass is opt-in at runtime; disabled mode restores opaque Material surfaces.
     val glassScheme = if (LauncherSettings.launcherLiquidGlass.state) animatedScheme.copy(
-        // Translucent Material surfaces make the treatment consistent across
-        // cards, menus, sheets, dialogs and navigation surfaces using the scheme.
-        surface = animatedScheme.surface.copy(alpha = if (currentDarkTheme) 0.66f else 0.78f),
-        surfaceVariant = animatedScheme.surfaceVariant.copy(alpha = if (currentDarkTheme) 0.62f else 0.76f),
-        surfaceContainerLowest = animatedScheme.surfaceContainerLowest.copy(alpha = if (currentDarkTheme) 0.34f else 0.62f),
-        surfaceContainerLow = animatedScheme.surfaceContainerLow.copy(alpha = if (currentDarkTheme) 0.43f else 0.68f),
-        surfaceContainer = animatedScheme.surfaceContainer.copy(alpha = if (currentDarkTheme) 0.52f else 0.73f),
-        surfaceContainerHigh = animatedScheme.surfaceContainerHigh.copy(alpha = if (currentDarkTheme) 0.60f else 0.79f),
-        surfaceContainerHighest = animatedScheme.surfaceContainerHighest.copy(alpha = if (currentDarkTheme) 0.68f else 0.84f),
-        primaryContainer = animatedScheme.primaryContainer.copy(alpha = if (currentDarkTheme) 0.68f else 0.78f),
-        secondaryContainer = animatedScheme.secondaryContainer.copy(alpha = if (currentDarkTheme) 0.64f else 0.76f),
-        tertiaryContainer = animatedScheme.tertiaryContainer.copy(alpha = if (currentDarkTheme) 0.64f else 0.76f),
-        errorContainer = animatedScheme.errorContainer.copy(alpha = if (currentDarkTheme) 0.72f else 0.82f),
-        outline = animatedScheme.outline.copy(alpha = if (currentDarkTheme) 0.58f else 0.48f),
-        outlineVariant = animatedScheme.outlineVariant.copy(alpha = if (currentDarkTheme) 0.42f else 0.34f),
+        // Dark smoked-glass surfaces are used in both light and dark launcher modes.
+        surface = Color(0xD916191F),
+        surfaceVariant = Color(0xC916191F),
+        surfaceContainerLowest = Color(0xA6101217),
+        surfaceContainerLow = Color(0xB5101217),
+        surfaceContainer = Color(0xC216191F),
+        surfaceContainerHigh = Color(0xD016191F),
+        surfaceContainerHighest = Color(0xDC1A1E25),
+        primaryContainer = animatedScheme.primaryContainer.copy(alpha = 0.76f),
+        secondaryContainer = animatedScheme.secondaryContainer.copy(alpha = 0.72f),
+        tertiaryContainer = animatedScheme.tertiaryContainer.copy(alpha = 0.72f),
+        errorContainer = animatedScheme.errorContainer.copy(alpha = 0.78f),
+        onSurface = Color(0xFFF5F6F8),
+        onSurfaceVariant = Color(0xFFD2D6DE),
+        onBackground = Color(0xFFF5F6F8),
+        onPrimaryContainer = Color(0xFFF7F7FA),
+        onSecondaryContainer = Color(0xFFF1F2F5),
+        onTertiaryContainer = Color(0xFFF1F2F5),
+        onErrorContainer = Color(0xFFFFF1F0),
+        outline = Color(0x99FFFFFF),
+        outlineVariant = Color(0x55FFFFFF),
     ) else animatedScheme
 
     CompositionLocalProvider(

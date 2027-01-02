@@ -437,71 +437,90 @@ private fun ThemeGallery(
     val themes = ColorThemeType.entries.filter {
         it != ColorThemeType.DYNAMIC || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     }
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp)
+            .border(1.dp, Color(0x8899D9F2), MaterialTheme.shapes.extraLarge),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = Color(0xB80A1B29),
+        contentColor = Color(0xFFF4FAFF),
+        tonalElevation = 0.dp,
+        shadowElevation = 10.dp
     ) {
-        Text(
-            text = stringResource(R.string.settings_launcher_color_theme_title),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        )
-        Text(
-            text = stringResource(R.string.settings_launcher_color_theme_summary),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        )
-        themes.chunked(2).forEach { rowThemes ->
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                rowThemes.forEach { theme ->
-                    val colors = themePreviewColors(theme)
-                    val isSelected = selected == theme
-                    Surface(
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.settings_launcher_color_theme_title),
+                style = MaterialTheme.typography.headlineSmall,
+                color = Color(0xFFF5FAFF),
+                modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)
+            )
+            Text(
+                text = stringResource(R.string.settings_launcher_color_theme_summary),
+                style = MaterialTheme.typography.bodySmall,
+                color = Color(0xFFB9D0DD),
+                modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+            )
+
+            themes.forEach { theme ->
+                val colors = themePreviewColors(theme)
+                val isSelected = selected == theme
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(
+                            width = if (isSelected) 2.dp else 1.dp,
+                            color = if (isSelected) Color(0xFF25BDF4) else Color(0x779BC4D5),
+                            shape = MaterialTheme.shapes.extraLarge
+                        )
+                        .clickable { onSelect(theme) },
+                    shape = MaterialTheme.shapes.extraLarge,
+                    color = if (isSelected) Color(0x5532BCEB) else Color(0x382B5368),
+                    contentColor = Color(0xFFF4FAFF),
+                    tonalElevation = 0.dp
+                ) {
+                    Row(
                         modifier = Modifier
-                            .weight(1f)
-                            .border(
-                                width = if (isSelected) 2.dp else 1.dp,
-                                color = if (isSelected) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.outlineVariant,
-                                shape = MaterialTheme.shapes.large
-                            )
-                            .clickable { onSelect(theme) },
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surfaceContainerLow
+                            .fillMaxWidth()
+                            .height(58.dp)
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        Column(modifier = Modifier.padding(10.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().height(42.dp),
-                                horizontalArrangement = Arrangement.spacedBy(3.dp)
-                            ) {
-                                colors.forEach { color ->
-                                    Box(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .fillMaxHeight()
-                                            .background(color)
-                                    )
-                                }
+                        Row(
+                            modifier = Modifier
+                                .size(width = 58.dp, height = 34.dp)
+                                .border(1.dp, Color(0x668FFFFFFF), MaterialTheme.shapes.small),
+                            horizontalArrangement = Arrangement.spacedBy(0.dp)
+                        ) {
+                            colors.forEach { color ->
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                        .background(color)
+                                )
                             }
+                        }
+                        Text(
+                            text = theme.displayName(),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Color(0xFFF4FAFF),
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (isSelected) {
                             Text(
-                                text = theme.displayName(),
-                                style = MaterialTheme.typography.labelLarge,
-                                modifier = Modifier.padding(top = 8.dp)
-                            )
-                            Text(
-                                text = if (isSelected) "SELECTED" else " "
-                                ,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary
+                                text = "✓",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = Color(0xFF55D1FF)
                             )
                         }
                     }
                 }
-                if (rowThemes.size == 1) Spacer(modifier = Modifier.weight(1f))
             }
         }
     }

@@ -1,8 +1,14 @@
-# Zalith Launcher — Community Fork
+# Zalith Launcher — Super-Optimized Community Fork
 
-A community-maintained fork of **Zalith Launcher 2**, an Android launcher for **Minecraft: Java Edition**. This fork focuses on a refreshed launcher experience, animated themes, and a dark Liquid Glass interface.
+A community-maintained fork of **Zalith Launcher 2**, an Android launcher for **Minecraft: Java Edition**. This fork aims to deliver a **super-optimized launcher experience** alongside animated themes, a dark Liquid Glass interface, and practical customization.
 
 > **Unofficial project:** This repository is not the official Zalith Launcher 2 project and is not affiliated with or endorsed by its original maintainers. The original project and its contributors retain their respective copyrights.
+
+## Super-Optimized Experience
+
+This fork is focused on keeping the launcher responsive while improving its appearance and customization. The goal is a streamlined interface with carefully scoped visual effects rather than unnecessary visual overhead.
+
+Optimization is an ongoing effort. Actual performance depends on the Android device, system version, graphics drivers, launcher configuration, and the Minecraft instance being run. No specific FPS increase or performance improvement is guaranteed.
 
 ## Highlights
 

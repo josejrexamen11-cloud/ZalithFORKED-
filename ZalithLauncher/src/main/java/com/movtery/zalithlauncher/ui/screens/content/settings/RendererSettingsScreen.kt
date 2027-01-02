@@ -110,6 +110,14 @@ fun RendererSettingsScreen(
             isVisible = isVisible
         ) {
             AnimatedItem { ctx ->
+                PerformancePresetsCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animated(ctx)
+                )
+            }
+
+            AnimatedItem { ctx ->
                 SettingsCardColumn(
                     modifier = Modifier
                         .fillMaxWidth()

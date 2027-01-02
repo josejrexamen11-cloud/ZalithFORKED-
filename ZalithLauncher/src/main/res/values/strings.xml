@@ -3317,4 +3317,9 @@
     <string name="rail_download">Download</string>
     <string name="rail_skin">Skin</string>
     <string name="rail_settings">Settings</string>
+    <string name="preset_title">Performance presets</string>
+    <string name="preset_summary">Sets resolution scale, sustained performance and refresh rate</string>
+    <string name="preset_battery_saver">Battery saver</string>
+    <string name="preset_balanced">Balanced</string>
+    <string name="preset_performance">Performance</string>
 </resources>

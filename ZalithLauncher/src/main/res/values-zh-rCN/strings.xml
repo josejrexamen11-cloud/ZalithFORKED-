@@ -1711,4 +1711,9 @@
     <string name="rail_download">下载</string>
     <string name="rail_skin">皮肤</string>
     <string name="rail_settings">设置</string>
+    <string name="preset_title">性能预设</string>
+    <string name="preset_summary">设置分辨率缩放、持续性能模式与刷新率</string>
+    <string name="preset_battery_saver">省电</string>
+    <string name="preset_balanced">均衡</string>
+    <string name="preset_performance">性能</string>
 </resources>

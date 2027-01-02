@@ -3322,4 +3322,10 @@
     <string name="preset_battery_saver">Battery saver</string>
     <string name="preset_balanced">Balanced</string>
     <string name="preset_performance">Performance</string>
+    <string name="settings_launcher_animated_background_title">Animated background</string>
+    <string name="settings_launcher_animated_background_summary">Moving theme effects on the main screen. Turn off to save battery</string>
+    <string name="preset_battery_saver_desc">60% resolution, sustained performance on, no max refresh rate, still background</string>
+    <string name="preset_balanced_desc">85% resolution, no max refresh rate, animated background</string>
+    <string name="preset_performance_desc">70% resolution, max refresh rate, animated background</string>
+    <string name="preset_custom_desc">Custom: your settings don\'t match a preset</string>
 </resources>

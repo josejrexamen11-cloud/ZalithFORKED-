@@ -637,6 +637,7 @@ private fun rememberAnimatedScheme(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
     LaunchedEffect(frames, lifecycle) {
+        if (AnimationHueSwing == 0f) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 delay(AnimationFrameMillis)

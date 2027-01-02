@@ -56,6 +56,9 @@ object LauncherSettings : SettingsRegistry() {
     /** Enables translucent Material surfaces throughout the launcher. */
     val launcherLiquidGlass = boolSetting("launcherLiquidGlass", true)
 
+    /** 主题动态背景，关闭可省电 */
+    val launcherAnimatedBackground = boolSetting("launcherAnimatedBackground", true)
+
     val launcherDarkMode = enumSetting("launcherDarkMode", DarkMode.Enable)
 
     /**

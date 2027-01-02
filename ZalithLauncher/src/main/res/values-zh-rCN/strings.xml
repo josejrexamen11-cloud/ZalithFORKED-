@@ -1716,4 +1716,10 @@
     <string name="preset_battery_saver">省电</string>
     <string name="preset_balanced">均衡</string>
     <string name="preset_performance">性能</string>
+    <string name="settings_launcher_animated_background_title">动态背景</string>
+    <string name="settings_launcher_animated_background_summary">主界面的主题动态效果，关闭可省电</string>
+    <string name="preset_battery_saver_desc">60% 分辨率，开启持续性能模式，不请求最高刷新率，静态背景</string>
+    <string name="preset_balanced_desc">85% 分辨率，不请求最高刷新率，动态背景</string>
+    <string name="preset_performance_desc">70% 分辨率，请求最高刷新率，动态背景</string>
+    <string name="preset_custom_desc">自定义：当前设置与任何预设都不一致</string>
 </resources>
